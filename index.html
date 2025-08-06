@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anonymous Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex justify-center items-center h-screen bg-gray-900 text-white">
+    <div class="w-96 p-4 bg-gray-800 rounded-lg">
+        <h2 class="text-lg font-bold mb-3">Ephemeral Chat</h2>
+        <div id="messages" class="h-64 overflow-auto p-2 border border-gray-700 rounded mb-3"></div>
+        <input id="messageInput" class="w-full p-2 bg-gray-700 rounded text-white" placeholder="Type a message...">
+        <button onclick="sendMessage()" class="w-full mt-2 p-2 bg-blue-600 rounded">Send</button>
+    </div>
+
+    <script>
+        const sessionId = "testroom"; // Use a fixed session ID for testing
+        const ws = new WebSocket(`ws://localhost:8000/ws/${sessionId}`);
+        const messagesDiv = document.getElementById("messages");
+        const input = document.getElementById("messageInput");
+
+        ws.onmessage = (event) => {
+            const msgDiv = document.createElement("div");
+            msgDiv.textContent = event.data;
+            msgDiv.className = "p-2 bg-gray-700 rounded mb-2";
+            messagesDiv.appendChild(msgDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        };
+
+        function sendMessage() {
+            const message = input.value;
+            if (message) {
+                ws.send(message);
+                input.value = "";
+            }
+        }
+
+        window.onbeforeunload = () => {
+            ws.close();
+        };
+    </script>
+</body>
+</html>
